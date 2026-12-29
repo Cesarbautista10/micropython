@@ -241,7 +241,7 @@ function ci_cc3200_setup {
 
 function ci_cc3200_build {
     make ${MAKEOPTS} -C ports/cc3200 BTARGET=application BTYPE=release
-    make ${MAKEOPTS} -C ports/cc3200 BTARGET=bootloader  BTYPE=release MICROPY_USE_COMPILER_PLUGIN=none
+    make ${MAKEOPTS} -C ports/cc3200 BTARGET=bootloader  BTYPE=release
 }
 
 ########################################################################################
@@ -338,7 +338,6 @@ function ci_esp8266_path {
 }
 
 function ci_esp8266_build {
-    export MICROPY_USE_COMPILER_PLUGIN=none
     make ${MAKEOPTS} -C mpy-cross
     make ${MAKEOPTS} -C ports/esp8266 submodules
     make ${MAKEOPTS} -C ports/esp8266 BOARD=ESP8266_GENERIC
@@ -1214,6 +1213,11 @@ function ci_unix_repr_b_run_tests {
 ########################################################################################
 # ports/webassembly
 
+CI_WEBASSEMBLY_OPTS_SANITIZE=(
+    CFLAGS_EXTRA="-fsanitize=address,undefined"
+    LDFLAGS_EXTRA="-fsanitize=address,undefined"
+)
+
 function ci_webassembly_setup {
     npm install terser
     git clone https://github.com/emscripten-core/emsdk.git
@@ -1225,11 +1229,23 @@ function ci_webassembly_build {
     make ${MAKEOPTS} -C ports/webassembly VARIANT=pyscript submodules
     make ${MAKEOPTS} -C ports/webassembly VARIANT=pyscript
     make ${MAKEOPTS} -C ports/webassembly VARIANT=browser
+    make ${MAKEOPTS} -C ports/webassembly VARIANT=browser NPM_VERSION=0.0.0 npm_pack
 }
 
 function ci_webassembly_run_tests {
     make -C ports/webassembly VARIANT=pyscript test_min
     make -C ports/webassembly VARIANT=browser test
+}
+
+function ci_webassembly_sanitize_build {
+    source emsdk/emsdk_env.sh
+    make ${MAKEOPTS} -C mpy-cross
+    make ${MAKEOPTS} -C ports/webassembly VARIANT=browser submodules
+    make ${MAKEOPTS} -C ports/webassembly VARIANT=browser "${CI_WEBASSEMBLY_OPTS_SANITIZE[@]}"
+}
+
+function ci_webassembly_sanitize_run_tests {
+    make -C ports/webassembly VARIANT=browser "${CI_WEBASSEMBLY_OPTS_SANITIZE[@]}" test
 }
 
 ########################################################################################
@@ -1252,9 +1268,9 @@ function ci_windows_build {
 ########################################################################################
 # ports/zephyr
 
-ZEPHYR_DOCKER_VERSION=v0.29.2
+ZEPHYR_DOCKER_VERSION=v0.30.0
 ZEPHYR_SDK_VERSION=1.0.1
-ZEPHYR_VERSION=v4.4.0
+ZEPHYR_VERSION=v4.5.0
 
 function ci_zephyr_setup {
     IMAGE=ghcr.io/zephyrproject-rtos/ci:${ZEPHYR_DOCKER_VERSION}
