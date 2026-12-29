@@ -36,7 +36,6 @@
 // Features above the "core" level that are worth their size.
 #define MICROPY_KBD_EXCEPTION               (1)
 #define MICROPY_HELPER_REPL                 (1)
-#define MICROPY_REPL_EMACS_KEYS             (1)
 #define MICROPY_REPL_AUTO_INDENT            (1)
 #define MICROPY_ENABLE_SOURCE_LINE          (1)
 #define MICROPY_ENABLE_FINALISER            (1)
@@ -62,7 +61,7 @@
 #define MICROPY_PY_BUILTINS_STR_UNICODE     (1)
 #define MICROPY_PY_FSTRINGS                 (1)
 #define MICROPY_PY_ARRAY_SLICE_ASSIGN       (1)
-#define MICROPY_PY_COLLECTIONS_DEQUE        (1)
+#define MICROPY_PY_COLLECTIONS_DEQUE        (0)
 #define MICROPY_PY_IO_BYTESIO               (1)
 #define MICROPY_PY_MATH_CONSTANTS           (1)
 #define MICROPY_PY_MICROPYTHON_MEM_INFO     (1)

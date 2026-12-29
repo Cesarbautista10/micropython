@@ -1,4 +1,3 @@
-freeze("$(PORT_DIR)/modules")
+freeze("$(PORT_DIR)/modules", opt=3)
 require("neopixel")
 require("dht")
-module("st7789.py", base_path="$(PORT_DIR)/examples")

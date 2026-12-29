@@ -1,11 +1,18 @@
-# Pantalla TFT ST7789 de 1.9" (320x170) para el CH32V203.
-#   SCL=PA5  SDA=PA7  CS=PA4  DC=PB0  RES=PB1  BLK=3.3V
+# Pantalla TFT ST7789 de 1.9" (320x170). Python puro: sirve en cualquier placa
+# con MicroPython cambiando los pines de abajo (en el ESP32 son números).
+#   CH32V203: SCL=PA5  SDA=PA7  CS=PA4  DC=PB0  RES=PB1  BLK=3.3V
 #
 # Una imagen completa ocupa 108 KB y no cabe en la RAM: se dibuja directamente
 # en la pantalla, por zonas.
 from machine import Pin, SPI
+from micropython import const
 import framebuf
 import time
+
+_SPI = const(1)  # SCL y SDA van a los pines SCK y MOSI de este SPI
+_CS = const("PA4")
+_DC = const("PB0")
+_RES = const("PB1")
 
 W = 320
 H = 170
@@ -32,10 +39,10 @@ GRAY = rgb(128, 128, 128)
 
 class ST7789:
     def __init__(self, baudrate=12_000_000):
-        self.cs = Pin("PA4", Pin.OUT, value=1)
-        self.dc = Pin("PB0", Pin.OUT, value=1)
-        res = Pin("PB1", Pin.OUT, value=0)
-        self.spi = SPI(1, baudrate, polarity=1, phase=1)
+        self.cs = Pin(_CS, Pin.OUT, value=1)
+        self.dc = Pin(_DC, Pin.OUT, value=1)
+        res = Pin(_RES, Pin.OUT, value=0)
+        self.spi = SPI(_SPI, baudrate, polarity=1, phase=1)
         time.sleep_ms(20)
         res(1)
         time.sleep_ms(120)

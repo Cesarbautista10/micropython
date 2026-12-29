@@ -63,18 +63,22 @@ También incluye `neopixel`, `dht`, `framebuf`, `json`, `struct`, `select` y otr
 
 ## Pantalla ST7789
 
-En [examples/](examples/) hay un driver para la TFT de 1.9" (320x170) y dos ejemplos, `pelota.py` y `panel.py`.
+El firmware incluye un driver para la TFT de 1.9" (320x170), [st7789.py](modules/st7789.py), y unas caras animadas, [rostro.py](modules/rostro.py). En [examples/](examples/) hay cuatro ejemplos: `pelota.py`, `panel.py`, `ojos.py` y `caras.py`.
 Conexión: SCL = PA5, SDA = PA7, CS = PA4, DC = PB0, RES = PB1, BLK y VCC a 3.3 V.
 
-El driver va incluido en el firmware: basta con abrir uno de los ejemplos y ejecutarlo, sin copiar nada al chip.
+Basta con abrir uno de los ejemplos y ejecutarlo. Para que arranque solo, guardarlo en el chip como `main.py`.
 
-No ejecutar ni copiar al chip `st7789.py`. No hay RAM para compilarlo (`MemoryError`), y una copia en el chip tiene prioridad sobre la del firmware. Tras modificar el driver, repetir `make` y `make deploy`.
+No ejecutar ni copiar al chip los archivos de [modules/](modules/). No hay RAM para compilarlos (`MemoryError`), y una copia en el chip tiene prioridad sobre la del firmware. Tras modificarlos, repetir `make` y `make deploy`.
+
+### En otras placas (ESP32, STM32, RP2040...)
+
+`st7789.py`, `rostro.py` y los ejemplos son Python puro. En una placa con más RAM no hace falta tocar su firmware: copiar `modules/st7789.py` y `modules/rostro.py` al dispositivo, y ajustar allí los pines al principio de `st7789.py`. En el ESP32 los pines son números, por ejemplo `_CS = const(5)`. Si SCL y SDA no están en los pines por defecto del SPI, añadir `sck=Pin(...), mosi=Pin(...)` a la llamada a `SPI`.
 
 ## Límites
 
 - Quedan unos 11 KB de RAM para los programas. Un módulo grande puede dar `MemoryError` al importarlo; precompilarlo con `mpy-cross` (`.mpy`) reduce mucho el consumo.
 - Los enteros llegan a 64 bits; más allá dan `OverflowError`.
-- No están `re`, `frozenset`, `asyncio`, `async/await`, `hashlib`, `complex` ni la fecha y hora (`time.time()`).
+- No están `re`, `collections.deque`, `frozenset`, `asyncio`, `async/await`, `hashlib`, `complex` ni la fecha y hora (`time.time()`).
 - Sin `machine.I2C` por hardware, USB, `deepsleep` ni cambio de frecuencia.
 - Mientras se borra la flash (unos 16 ms por cada 256 bytes) no se atienden interrupciones, y se puede perder lo que llegue por serie. Ese código se ejecuta desde la RAM ([ch32_flash.c](ch32_flash.c)): la parte lenta de la flash no se puede leer durante un borrado o una escritura.
 
@@ -86,9 +90,9 @@ No ejecutar ni copiar al chip `st7789.py`. No hay RAM para compilarlo (`MemoryEr
 | Firmware, parte lenta | `0x08010000` | 136 KB |
 | Archivos (LittleFS) | `0x08032000` | 24 KB |
 
-[ch32v20x.ld](ch32v20x.ld) coloca primero las interrupciones y el núcleo del intérprete para que queden en la parte rápida. El compilador de Python y LittleFS van en la lenta.
+[ch32v20x.ld](ch32v20x.ld) coloca primero las interrupciones, el núcleo del intérprete, el dibujo con `framebuf` y los módulos `st7789` y `rostro`, para que queden en la parte rápida. El compilador de Python y LittleFS van en la lenta, donde cada instrucción cuesta unos 30 ciclos. Medido en la placa, `caras.py` pasa de 5 a 46 fotogramas por segundo solo por este reparto.
 
-Quedan unos 2,8 KB libres en la zona del firmware. Para añadir módulos, desactivar otros en [mpconfigport.h](mpconfigport.h) (`framebuf` ocupa 6 KB) o quitar espacio a los archivos en [memory.ld](boards/CH32V203F8/memory.ld).
+La zona del firmware está llena. Para añadir módulos, desactivar otros en [mpconfigport.h](mpconfigport.h) (`framebuf` ocupa 6 KB) o quitar espacio a los archivos en [memory.ld](boards/CH32V203F8/memory.ld).
 
 ## Otra placa
 

@@ -594,6 +594,10 @@ static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(framebuf_ellipse_obj, 6, 8, framebuf_
 #if MICROPY_PY_ARRAY
 
 static mp_int_t poly_int(mp_buffer_info_t *bufinfo, size_t index) {
+    if (bufinfo->typecode == 'h') {
+        // Fast path for the usual type.
+        return ((const int16_t *)bufinfo->buf)[index];
+    }
     return mp_obj_get_int(mp_binary_get_val_array(bufinfo->typecode, bufinfo->buf, index));
 }
 
@@ -630,6 +634,10 @@ static mp_obj_t framebuf_poly(size_t n_args, const mp_obj_t *args_in) {
             y_min = MIN(y_min, py);
             y_max = MAX(y_max, py);
         }
+
+        // Skip the scan lines that fall outside the buffer.
+        y_min = MAX(y_min, -y);
+        y_max = MIN(y_max, self->height - 1 - y);
 
         for (mp_int_t row = y_min; row <= y_max; row++) {
             // Each node is the x coordinate where an edge crosses this scan line.
